@@ -18,40 +18,44 @@
   <a href="CREDITS.md">Scientific credits</a>
 </p>
 
-DesktopWorm uses the complete 302-neuron *Caenorhabditis elegans*
-hermaphrodite connectome from OpenWorm c302.
+Move your pointer slowly near the worm and it may turn toward the spot you
+passed. Sweep past quickly and it can back away. The **Living Connectome**
+shows modeled activity across all 302 neurons of the *Caenorhabditis elegans*
+hermaphrodite as the worm responds. The transparent overlay lets clicks pass
+through to your apps.
 
-DesktopWorm crawls across the desktop, samples a deliberately slow-moving
-cursor as a weak chemical attractant, reverses after fast nearby cursor
-movement, and exposes a live
-connectome activity window. The model includes:
+## Install
 
-- all 302 neurons;
-- 5,806 neuron-to-neuron edges;
-- all 95 body-wall muscles;
-- 926 neuron-to-muscle edges;
-- chemical synapses and electrical gap junctions;
-- sensory, interneuron and motor-neuron activity visualization.
+The downloadable app supports Apple Silicon and Intel Macs running macOS 13
+or later.
 
-## Behavior and rendering
+1. Download `DesktopWorm-v0.9.4-macOS-universal.zip` from the
+   [latest release](https://github.com/apoorvdarshan/DesktopWorm/releases/latest).
+2. Unzip it and drag `DesktopWorm.app` into Applications.
+3. On the first launch, Control-click the app, choose **Open**, then confirm
+   **Open**.
 
-The desktop body is a translucent ivory/amber rendering with a tapered head
-and tail, subtle pharynx and intestine, and fine cuticle rings. Its articulated
-40-point centerline holds a fixed body length. An inertial body chain follows a
-head-to-tail curvature wave with pulsed traction, lateral head excursion and
-smooth gait transitions, so translation remains visibly coupled to bending.
-Every body segment also participates in screen-boundary constraints: trailing
-segments reflect inward and form a fold along an edge rather than being clipped
-outside the desktop overlay.
-The behavior controller favors sustained forward roaming, as observed during
-off-food exploration, while retaining touch-driven
-reversal, sensory pauses, exploratory head sweeps, shallow turns, deep turns,
-slow approaches, dwelling, omega turns, collision recovery and pause. Cursor
-chemotaxis is staged: the worm samples a target, visibly reorients its body,
-then approaches the sampled position instead of being continuously dragged by
-the pointer. A stationary pointer is not repeatedly interpreted as food, and
-even dwelling retains slow body-wave-driven travel rather than becoming an
-extended freeze.
+The current release is Developer ID signed but not yet notarized. macOS may
+therefore require the Control-click opening step above.
+
+## Try two stimuli
+
+The worm and the Living Connectome open on the display under your pointer.
+Use the worm icon in the menu bar to try these signals while watching the map:
+
+| Menu command | Watch the worm | Sensory neurons stimulated |
+| --- | --- | --- |
+| **Touch Stimulus** | The worm backs away for about a second. | ALML, ALMR, AVM, PLML, PLMR, PVM, ASHL, ASHR, FLPL, FLPR |
+| **Food / Chemical Signal** | The worm pauses briefly to sample the signal. | AWAL, AWAR, AWCL, AWCR, ASEL, ASER |
+
+Choose **Crawl Speed → Slow** (0.6×) for a closer look, or **Pause** to
+freeze the scene. If you close the map, choose **Show Living Connectome**
+to bring it back. The menu also lets you move the worm to the cursor, toggle
+internal anatomy, reset neural state, quit, or visit the GitHub repository
+and [@apoorvdarshan on X](https://x.com/apoorvdarshan).
+
+The app does not request Accessibility, keyboard, camera, microphone or network
+permissions.
 
 ## Living Connectome
 
@@ -86,54 +90,64 @@ class-derived anatomy schematic; it does not claim that dot positions are
 microscopy coordinates. Colors still identify sensory, interneuron and motor
 roles, while edges and neuron identities remain c302-derived.
 
-## Install
+## What comes from OpenWorm?
 
-The downloadable app supports Apple Silicon and Intel Macs running macOS 13
-or later.
+The [OpenWorm c302](https://github.com/openworm/c302) data supplies the
+302 neuron identities, cell roles, neurotransmitter annotations, 5,806
+neuron-to-neuron edges, all 95 body-wall muscles and 926 neuron-to-muscle
+edges. It also supplies anatomical weights and identifies gap junctions.
 
-1. Download `DesktopWorm-v0.9.4-macOS-universal.zip` from the
-   [latest release](https://github.com/apoorvdarshan/DesktopWorm/releases/latest).
-2. Unzip it and drag `DesktopWorm.app` into Applications.
-3. On the first launch, Control-click the app, choose **Open**, then confirm
-   **Open**.
+The simulation models graded neural activity, uncertain synaptic signs,
+cursor sensing, locomotor rhythm and body mechanics. DesktopWorm is an
+interactive visualization of a wiring diagram. It does not reproduce a
+living animal or establish consciousness.
 
-The current release is Developer ID signed but not yet notarized. macOS may
-therefore require the Control-click opening step above.
+<details>
+<summary>How the worm moves and responds to the pointer</summary>
 
-### Build from source
+The desktop body is a translucent ivory/amber rendering with a tapered head
+and tail, subtle pharynx and intestine, and fine cuticle rings. Its articulated
+40-point centerline holds a fixed body length. An inertial body chain follows a
+head-to-tail curvature wave with pulsed traction, lateral head excursion and
+smooth gait transitions, so translation remains visibly coupled to bending.
+Every body segment also participates in screen-boundary constraints: trailing
+segments reflect inward and form a fold along an edge rather than being clipped
+outside the desktop overlay.
 
-Requirements: macOS 13+ and Xcode Command Line Tools.
+The behavior controller favors sustained forward roaming, as observed during
+off-food exploration, while retaining touch-driven
+reversal, sensory pauses, exploratory head sweeps, shallow turns, deep turns,
+slow approaches, dwelling, omega turns, collision recovery and pause.
+
+Cursor
+chemotaxis is staged: the worm samples a target, visibly reorients its body,
+then approaches the sampled position instead of being continuously dragged by
+the pointer. A stationary pointer is not repeatedly interpreted as food, and
+even dwelling retains slow body-wave-driven travel rather than becoming an
+extended freeze.
+
+</details>
+
+## Build from source
+
+Use macOS 13 or later and Xcode Command Line Tools with Swift 5.9 or later.
 
 ```sh
+git clone https://github.com/apoorvdarshan/DesktopWorm.git
+cd DesktopWorm
 ./script/build_and_run.sh
 ```
 
-The Living Connectome is the app's only control window. Use the 🪱 menu-bar item
-to reopen it, inject touch or food stimuli, choose the crawl speed, hide or show
-internal anatomy, pause, reset or quit. The menu also links to the GitHub
-repository for starring and to [@apoorvdarshan on X](https://x.com/apoorvdarshan).
-Movement selection remains autonomous.
-The app does not request Accessibility, keyboard, camera, microphone or network
-permissions.
+The build script stops any running copy of DesktopWorm, builds a release
+bundle at `dist/DesktopWorm.app`, signs it locally and launches it.
 
-## Verify
+### Verify
 
 ```sh
-./script/test.sh
-./script/build_and_run.sh --build-only
-./script/build_and_run.sh --verify
+./script/test.sh                       # Run the self-test and render three PNG previews
+./script/build_and_run.sh --build-only # Build the bundle without launching it
+./script/build_and_run.sh --verify     # Launch and check for the process after two seconds
 ```
-
-## What is real—and what is modelled
-
-The neuron list, cell roles, neurotransmitter annotations, anatomical edge
-weights, gap-junction labels, muscle list and neuromuscular edges are derived
-from OpenWorm c302 data. The graded neural dynamics, uncertain synaptic signs,
-cursor-to-sensory conversion, locomotor rhythm, body mechanics and rendering
-are explicit modelling choices.
-
-This is a connectome-constrained interactive visualization, not a faithful
-digital organism and not a conscious or living animal.
 
 ## Credits
 
@@ -151,3 +165,7 @@ and the researchers whose work made this visualization possible.
 See [CREDITS.md](CREDITS.md) for full acknowledgements and scientific
 citations, and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for data
 provenance and licensing.
+
+DesktopWorm is released under the [MIT License](LICENSE). The bundled
+[OpenWorm license](Sources/DesktopWorm/Resources/OPENWORM_LICENSE.txt)
+covers the source data.
