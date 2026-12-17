@@ -91,7 +91,7 @@ roles, while edges and neuron identities remain c302-derived.
 The downloadable app supports Apple Silicon and Intel Macs running macOS 13
 or later.
 
-1. Download `DesktopWorm-v0.9.4-macOS-universal.zip` from the
+1. Download the universal macOS ZIP from the
    [latest release](https://github.com/apoorvdarshan/DesktopWorm/releases/latest).
 2. Unzip it and drag `DesktopWorm.app` into Applications.
 3. On the first launch, Control-click the app, choose **Open**, then confirm
@@ -123,6 +123,23 @@ permissions.
 ./script/build_and_run.sh --build-only
 ./script/build_and_run.sh --verify
 ```
+
+### GitHub releases (maintainers)
+
+Update `APP_VERSION` and the build number in `script/build_and_run.sh` and
+replace `RELEASE_NOTES.md` (first line: `# vX.Y.Z`). Commit and push to
+`codex/desktop-worm`. From a clean checkout on macOS with Python 3 and Xcode:
+
+```sh
+python3 release.py vX.Y.Z              # isolated tests + ad-hoc universal ZIP
+python3 release.py vX.Y.Z --publish    # authorized releases only
+```
+
+Publishing needs the project's Developer ID in Keychain and authenticated
+GitHub CLI. It creates or verifies the tag at the pushed commit, uploads the
+signed ZIP and SHA-256 file to a draft, verifies both, then publishes. The
+ZIP is not notarized. Retry the same command at the same commit to resume;
+conflicting assets or tags require manual review.
 
 ## What is real—and what is modelled
 

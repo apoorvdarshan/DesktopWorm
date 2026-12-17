@@ -5,6 +5,7 @@ MODE="${1:-run}"
 APP_NAME="DesktopWorm"
 BUNDLE_ID="com.apoorvdarshan.DesktopWorm"
 MIN_SYSTEM_VERSION="13.0"
+APP_VERSION="0.9.4"
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DIST_DIR="$ROOT_DIR/dist"
@@ -17,11 +18,18 @@ APP_RESOURCES="$APP_CONTENTS/Resources"
 APP_BINARY="$APP_MACOS/$APP_NAME"
 INFO_PLIST="$APP_CONTENTS/Info.plist"
 
-pkill -x "$APP_NAME" >/dev/null 2>&1 || true
+trap 'rm -rf "$STAGING_DIR"' EXIT
+if [[ "$MODE" != --build-only && "$MODE" != build-only ]]; then
+  pkill -x "$APP_NAME" >/dev/null 2>&1 || true
+fi
 
 cd "$ROOT_DIR"
-swift build -c release
-BUILD_DIR="$(swift build -c release --show-bin-path)"
+BUILD_ARGS=(-c release)
+if [[ "${2:-}" == --universal ]]; then
+  BUILD_ARGS+=(--arch arm64 --arch x86_64)
+fi
+swift build "${BUILD_ARGS[@]}"
+BUILD_DIR="$(swift build "${BUILD_ARGS[@]}" --show-bin-path)"
 BUILD_BINARY="$BUILD_DIR/$APP_NAME"
 RESOURCE_BUNDLE="$BUILD_DIR/DesktopWorm_DesktopWorm.bundle"
 
@@ -48,7 +56,7 @@ cat >"$INFO_PLIST" <<PLIST
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleShortVersionString</key>
-  <string>0.9.4</string>
+  <string>$APP_VERSION</string>
   <key>CFBundleVersion</key>
   <string>14</string>
   <key>LSMinimumSystemVersion</key>
@@ -68,7 +76,6 @@ PLIST
 rm -rf "$APP_BUNDLE"
 mkdir -p "$DIST_DIR"
 /usr/bin/ditto "$STAGING_BUNDLE" "$APP_BUNDLE"
-rm -rf "$STAGING_DIR"
 APP_BINARY="$APP_BUNDLE/Contents/MacOS/$APP_NAME"
 
 open_app() {
