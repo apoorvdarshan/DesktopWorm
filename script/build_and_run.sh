@@ -5,7 +5,7 @@ MODE="${1:-run}"
 APP_NAME="DesktopWorm"
 BUNDLE_ID="com.apoorvdarshan.DesktopWorm"
 MIN_SYSTEM_VERSION="13.0"
-APP_VERSION="0.9.4"
+APP_VERSION="0.9.5"
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DIST_DIR="$ROOT_DIR/dist"
@@ -58,7 +58,7 @@ cat >"$INFO_PLIST" <<PLIST
   <key>CFBundleShortVersionString</key>
   <string>$APP_VERSION</string>
   <key>CFBundleVersion</key>
-  <string>14</string>
+  <string>15</string>
   <key>LSMinimumSystemVersion</key>
   <string>$MIN_SYSTEM_VERSION</string>
   <key>LSUIElement</key>

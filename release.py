@@ -137,6 +137,27 @@ def check_version(version):
     return notes
 
 
+def notary_login():
+    """An App Store Connect API key, or a profile saved with xcrun notarytool store-credentials."""
+    key = [os.environ.get(name) for name in ("NOTARY_KEY", "NOTARY_KEY_ID", "NOTARY_ISSUER")]
+    if all(key):
+        return ["--key", str(Path(key[0]).resolve()), "--key-id", key[1], "--issuer", key[2]]
+    profile = os.environ.get("NOTARY_PROFILE")
+    require(profile, "Set NOTARY_KEY, NOTARY_KEY_ID and NOTARY_ISSUER, or NOTARY_PROFILE")
+    return ["--keychain-profile", profile]
+
+
+def notarize(app):
+    upload = Path("notarize.zip")
+    run("ditto", "-c", "-k", "--keepParent", app, upload)
+    result = json.loads(output("xcrun", "notarytool", "submit", upload, *notary_login(),
+                               "--wait", "--timeout", "30m", "--output-format", "json"))
+    require(result.get("status") == "Accepted", f"Apple did not notarize it: {result}")
+    run("xcrun", "stapler", "staple", app)
+    run("xcrun", "stapler", "validate", app)
+    run("spctl", "--assess", "--type", "execute", "--verbose", app)
+
+
 def build(version, publish_release):
     run("./script/test.sh")
     run("./script/build_and_run.sh", "--build-only", "--universal")
@@ -150,6 +171,7 @@ def build(version, publish_release):
     if publish_release:
         identity = "Developer ID Application: Apoorv Darshan (23RV7FYH36)"
         run("codesign", "--force", "--options", "runtime", "--timestamp", "--sign", identity, app)
+        notarize(app)
     else:
         run("codesign", "--force", "--sign", "-", app)
     run("codesign", "--verify", "--deep", "--strict", app)
@@ -157,7 +179,7 @@ def build(version, publish_release):
     archive = Path(f"DesktopWorm-v{version}-macOS-universal.zip")
     run("ditto", "-c", "-k", "--keepParent", app, archive)
     run("unzip", "-tq", archive)
-    return archive, "Universal macOS ZIP. Developer ID signed; not notarized."
+    return archive, "Universal macOS ZIP, signed and notarized by Apple."
 
 
 def main():
@@ -174,6 +196,7 @@ def main():
     version = args.tag[1:]
     check_version(version)
     if args.publish:
+        notary_login()
         require(output("git", "branch", "--show-current") == BRANCH, f"Use {BRANCH}")
         if output("git", "tag", "--list", args.tag):
             require(output("git", "rev-parse", f"refs/tags/{args.tag}^{{commit}}") == sha,

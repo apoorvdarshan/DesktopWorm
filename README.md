@@ -91,14 +91,14 @@ roles, while edges and neuron identities remain c302-derived.
 The downloadable app supports Apple Silicon and Intel Macs running macOS 13
 or later.
 
-1. Download the universal macOS ZIP from the
-   [latest release](https://github.com/apoorvdarshan/DesktopWorm/releases/latest).
-2. Unzip it and drag `DesktopWorm.app` into Applications.
-3. On the first launch, Control-click the app, choose **Open**, then confirm
-   **Open**.
+```sh
+brew install --cask apoorvdarshan/tap/desktopworm
+```
 
-The current release is Developer ID signed but not yet notarized. macOS may
-therefore require the Control-click opening step above.
+Or download the universal macOS ZIP from the
+[latest release](https://github.com/apoorvdarshan/DesktopWorm/releases/latest),
+unzip it and drag `DesktopWorm.app` into Applications. The app is signed and
+notarized by Apple.
 
 ### Build from source
 
@@ -135,10 +135,12 @@ python3 release.py vX.Y.Z              # isolated tests + ad-hoc universal ZIP
 python3 release.py vX.Y.Z --publish    # authorized releases only
 ```
 
-Publishing needs the project's Developer ID in Keychain and authenticated
-GitHub CLI. It creates or verifies the tag at the pushed commit, uploads the
-signed ZIP and SHA-256 file to a draft, verifies both, then publishes. The
-ZIP is not notarized. Retry the same command at the same commit to resume;
+Publishing needs the project's Developer ID in Keychain, authenticated GitHub
+CLI, and a login for Apple's notary service: `NOTARY_KEY` (path to an App Store
+Connect API key), `NOTARY_KEY_ID` and `NOTARY_ISSUER`, or `NOTARY_PROFILE`. It
+notarizes the app, creates or verifies the tag at the pushed commit, uploads the
+ZIP and SHA-256 file to a draft, verifies both, then publishes. Homebrew picks up
+the new version within six hours. Retry the same command at the same commit to resume;
 conflicting assets or tags require manual review.
 
 ## What is real—and what is modelled
